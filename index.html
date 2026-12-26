@@ -107,13 +107,27 @@ textarea{width:100%;border:1.5px solid var(--fg);border-radius:0;padding:10px;fo
 .card .act{margin-top:8px}.card .btn{min-height:36px}
 .chip{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif!important;border-radius:0;min-height:36px}
 .chip.x{border-style:dashed;border-color:#b5b5b5;color:#8a8a8a;text-decoration:line-through}
+.top2{position:sticky;top:var(--hh,120px);z-index:5;background:var(--bg);padding:10px 0;margin-top:-16px;border-bottom:1px dashed var(--fg)}
+.top2 .row{margin:8px 0 0;flex-wrap:nowrap}
+.li{border-bottom:1px dashed #b5b5b5;padding:4px 0 8px}
+.li button{border:0;background:none;color:inherit;border-radius:0;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR",sans-serif}
+.li .ty{display:block;width:100%;min-height:40px;text-align:left;font-size:17px;font-weight:700;padding:4px 0}
+.li .ty small{font-weight:400;font-size:12px;color:var(--mute);margin-left:8px}
+.li .sm2{font-size:14px;color:#555;padding:5px 8px 5px 0;min-height:32px}
+.li button.on span{background:var(--fg);color:var(--bg);padding:3px 8px}
+#tray{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:2px solid var(--fg);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:none}
+#tray.show{display:block}
+#tray>div{max-width:688px;margin:0 auto}
+#tray .chips{margin-bottom:8px}#tray .act{margin:0}
+#t3{padding-bottom:110px}
+body.tray #toast{bottom:150px}
 </style>
 </head>
 <body>
 <header><div class="hd">
   <a class="back" href="/">← SASA WORKS</a>
   <h1>TRAITS</h1>
-  <nav><button data-tab="t1" class="on">랜덤</button><button data-tab="t2">보관함 <span id="cnt"></span></button><button data-tab="t3">키워드</button><button data-tab="t4">설정</button></nav>
+  <nav><button data-tab="t1" class="on">랜덤</button><button data-tab="t2">보관함 <span id="cnt"></span></button><button data-tab="t3">목록</button><button data-tab="t4">설정</button></nav>
 </div></header>
 <main>
 <section id="t1" class="on">
@@ -125,13 +139,15 @@ textarea{width:100%;border:1.5px solid var(--fg);border-radius:0;padding:10px;fo
 </section>
 <section id="t2"><div id="box"></div></section>
 <section id="t3">
-  <div class="chips" id="pools"></div>
-  <div class="row" style="margin-top:12px"><input type="text" id="add" aria-label="추가할 키워드"><button class="btn" id="addB">추가</button></div>
+  <div class="top2"><div class="chips"><span id="pools" style="display:contents"></span><span style="flex:1"></span><button class="chip" id="edit" aria-pressed="false">편집</button></div>
+  <div class="row"><input type="text" id="q" aria-label="키워드 찾기" placeholder="찾기"></div></div>
+  <div id="edBox" hidden><div class="row" style="margin-top:12px"><input type="text" id="add" aria-label="추가할 키워드"><button class="btn" id="addB">추가</button></div><p class="hint">누르면 랜덤에서 빼거나 다시 넣습니다.</p></div>
   <p class="hint" id="info"></p>
-  <div class="chips" id="list"></div>
+  <div id="list"></div>
 </section>
 <section id="t4"><div id="sets"></div></section>
 </main>
+<div id="tray"><div><div class="chips" id="picked"></div><div class="act"><button class="btn" id="pClr">비우기</button><button class="btn" id="pSave">저장</button><button class="btn" id="pSend">랜덤에 넣기</button></div></div></div>
 <div id="toast"></div>
 <script>
 const DATA={"base":{"내성적인":["자아성찰적","말수가 없음","수줍어 하는"],"외향적인":["활달함","사람들과 어울리기를 좋아함","사교적인","쉽게 어울리는","얘기하기를 좋아하는"],"느긋한":["걱정이 없음","무사태평","안일함","평온함","여유로움","편안함"],"사색적인":["심사숙고함","명상적","반성적","사변적","생각이 깊음"],"별난":["괴짜","엉뚱함","유별남","관습을 벗어남"],"즉흥적인":["우선 해놓고 보는"],"보수적인":["봉건적","관습적","전통적"],"경계심이 강한":["의식함","방심하지않음","주의 깊게 지켜봄"],"조심성이 많은":["주의함","유의함"],"자유분방한":["자유로움","얽매이지 않음","억눌리지 않음"],"순종적인":["유순함","순응함","충실함","고분고분함","말을 잘 들음","품행이 바름"],"교태를 부리는":["호색적","애교가 넘침","자극적"]},"temp":{"다혈질":[],"담즙질":[],"우울질":[],"점액질":[]},"pos":{"잘 적응하는":["유연함","탄력적","융통성"],"모험심이 강한":["과감함","위험을 무릅씀","대담함"],"다정한":["애지중지함","사랑스러움","상냥함"],"경계심이 강한":["의식함","방심하지않음","주의 깊게 지켜봄"],"야심만만한":["의욕이 넘침","경쟁적인"],"분석적인":["논리적","이성적"],"고마워할 줄 아는":["은혜를 아는","감사함"],"대범한":["당당함","대담함","배짱 있음","담력이 셈","박력있는"],"침착한":["차분함","평온함","얌전함","진중함","담담함","조용함","태연함","진숙한"],"조심성이 많은":["주의함","유의함"],"중심이 잡힌":["균형잡힘","절제함","일관된"],"매력적인":["고혹적","마음을 사로잡음","카리스마있음","사람을 끌어당김","인기가 있는"],"자신감 있는":["안정감 있음","자기확신","자부심 넘침","확신있는","스스로를 믿는"],"협조적인":["동의함","도와줌","친절함"],"용기 있는":["용감함","두려움을 모름","영웅적","용맹함"],"예의 바른":["기사도적","양심적","배려함","정중함","인사성이 바름","공손함","존중함","매너가 좋음","예절을 중시하는"],"창조적인":["예술적","음악을 무척 좋아하는"],"호기심이 많은":["탐구심이 강함"],"결단력 있는":["단호함"],"협상에 능한":["요령 있음","외교적수완이 좋은","중재자"],"절제력이 있는":["자제함","통제된"],"신중한":["용의주도함","조심스러움","사려 깊은"],"느긋한":["걱정이 없음","무사태평","안일함","평온함","여유로움","편안함"],"효율적인":["생산적"],"공감을 잘하는":["예민함","이해심이 많음","남의 말을 잘 듣는"],"열정적인":["열렬한","패기 넘침","흥분을 잘함","활기참","들뜸"],"외향적인":["활달함","사람들과 어울리기를 좋아함","사교적인","쉽게 어울리는","얘기하기를 좋아하는"],"대담한":["기상천외함","늠름함","매력이 넘치는"],"교태를 부리는":["호색적","애교가 넘침","자극적"],"몰입하는":["열정적"],"우호적인":["상냥함","원만함","푸근함"],"재미있는":["웃김","코믹함","즐거움을 줌","유머스러함","명랑함","유쾌한","시니컬한 유머"],"관대한":["이타적","너그러움","자비로움","베풀기를 좋아함","박애"],"온화한":["상냥함","유순함","부드러움","온순한"],"행복해하는":["발랄함","만족함","기뻐함","편안함","즐거움","쾌활함"],"정직한":["믿음직함","직설적","솔직함","진심 어림","진지함","거침없음","진실함"],"명예를 중시하는":["윤리적","원칙적","평판을 중시함","존경할 만함","강직함"],"환대하는":["친화력이 좋음"],"겸손한":["얌전함","온순함","공손함","가식 없음"],"이상주의적인":["고귀함","비현실적"],"상상력이 풍부한":["영감을 줌","창의적"],"독립적인":["주체적","자립적","자급자족"],"부지런한":["근면함","성실함","지칠 줄 모름"],"순수한":["결백함","악의가 없는"],"영감을 주는":["동기를 부여함","고무적인"],"지적인":["매우 총명함","똑똑함","영리함"],"내성적인":["자아성찰적","말수가 없음","수줍어 하는"],"정의로운":["공평함"],"친절한":["인정이 많음","착함"],"충직한":["헌신적","전념함","몰두함","충실함","독실함","변함없음","진실함","충성적인"],"어른스러운":["노련함"],"자비로운":["동정심이 많음","너그러움","인간적"],"꼼꼼한":["정확함","세심함","치밀함","주도면밀함","철두철미함","상세한"],"자연주의적인":["환경의식이 높음"],"잘 보살피는":["잘 돌봄","모성애가 있음"],"순종적인":["유순함","순응함","충실함","고분고분함","말을 잘 들음","품행이 바름"],"객관적인":["공정함","선입견이 없음"],"관찰력이 뛰어난":["주의력이 뛰어남","예리함","눈썰미가 좋음","눈치 빠른"],"낙천적인":["희망참","긍정적","낙관적"],"조직적인":["질서 정연함","정돈됨","틀이 잡힘","체계적","계획자","기획적인","입안자"],"격정적인":["성실함","열렬함","열성적"],"참을성이 많은":["인내심이 강함"],"애국적인":["국가주의적"],"사색적인":["심사숙고함","명상적","반성적","사변적","생각이 깊음"],"통찰력 있는":["안목 있음","이해력이 뛰어남","직관적"],"끈기 있는":["결단력 있음","인내심이 강함","맹렬함","집념이 있음","의지가 강한"],"설득력 있는":["납득할 만함","믿을 만함","유창함","영향력 있음"],"철학적인":["심오함"],"놀기 좋아하는":["활발함","장난기 많음","오락을 즐김","재미를 추구함"],"개인적인":[],"주도적인":["선견지명이 있음","진보적","전략적","추진력있는","자발적인","행동적인","앞에 나서는","우두머리형"],"전문적인":[],"정확한":["점잖음","위엄 있음","격식을 차림"],"보호본능이 강한":[],"별난":["괴짜","엉뚱함","유별남","관습을 벗어남"],"지략이 풍부한":["영리함","진취적","독창적","수단이 비상한"],"책임감 있는":["기댈만 함","듬직함","믿음직함","확실함","틀림없이 확실한"],"양식 있는":["상식적","타당한","실용적","현실적","이성적"],"관능적인":["세속적","쾌락주의적"],"감성이 풍부한":["정서적","낭만적"],"소박한":["현실적","검소함","꾸미지 않음","잘난체하지 않음"],"사회적 인식이 높은":["인도주의적","공공심이 강함"],"교양 있는":["세련됨","정중함","고상함","품위 있음","도회적","세상 경험이 많음"],"영적인":["경건함","종교적","정중함"],"즉흥적인":["우선 해놓고 보는"],"혈기가 왕성한":["활달함","명랑함","씩씩함","생기 넘침","왕성함","활기참","생기있는","기운찬"],"학구적인":["공부를 열심히 함","책을 좋아함","박식함","전문적","정통함"],"조력적인":["격려함","호의적"],"재능 있는":["기량이 뛰어남","능숙함","전문적","재주 있음","유능함","노련함"],"알뜰한":["경제적","검약함"],"관용적인":["수용적","아량 있음","후함","열린 생각","포용적"],"보수적인":["봉건적","관습적","전통적"],"잘 믿는":[],"자유분방한":["자유로움","얽매이지 않음","억눌리지 않음"],"사심이 없는":["이타적","자기 헌신적인"],"기발한":["참신함","자유로운 영혼","독특함"],"건전한":["단정함","순수함","흠이 없음","고결함"],"현명한":["사리에 밝음","지혜로움"],"재치 있는":["익살맞음"]},"neg":{"아니꼬운":["짜증스러움","신랄함","야비함","뻔뻔함","화를 잘 냄"],"중독에 빠지는":[],"반사회적인":["인간혐오증"],"무관심한":["감정이 없음","냉담함","의욕이 없음","열성적이지 않은"],"냉담함":["차가움","몰인정함","쌀쌀맞음","냉정함","비정함","매정한","인정미 없는"],"심술궂음":["비열함","옹졸함","독살스러움"],"어린아이 같은":["유치함","미성숙함","철없음","사리 분별을 못함","철부지"],"거만한":["자만함","거들먹거림","으시대는"],"강박적인":[],"대립을 일삼는":["따지기 좋아함","전투적","논쟁을 일으킴","공격적","시비를 걸어옴"],"지배욕이 강한":["횡포함","독재적","군림하려 함","압제적"],"비겁한":["심약함","겁이 많음","소심함"],"잔인한":["몰인정함"],"냉소적인":["싫증냄"],"방어적인":[],"기만적인":["이해타산적","교활함","이중적","계략을 꾸밈","정직하지 못함","음흉함","엉큼함","약삭빠름","간사한"],"정직하지 못한":["믿을 수 없음","기만적","음흉함","거짓됨","진실하지 못함"],"불충한":["배신함","신뢰할 수 없음","불온함","반역적"],"체계적이지 못한":["혼란스러움","되는 대로의","난잡한"],"무례한":["불경함","버릇없음","불친절함","불손함","예의 없음"],"얼버무리며 회피하는":["비밀스러움","교묘히 피함","은밀함","믿을 수 없음","모호함"],"악독한":["타락함","비도덕적","악의적","사악함"],"낭비벽이 있는":["지나침","사치스러움","씀씀이가 헤픔"],"광적인":["광포함","극단적","열성적"],"엉뚱한":["변덕스러움","덤벙거림","일관성이 없음","뜬금없음"],"어리석은":["우스꽝스러움","터무니없음","무모함","맹함","멍청함"],"잘 잊어버리는":["건망증이 심함","딴생각에 빠짐"],"경박함":["경솔함","얄팍함","멍청함","깊이가 없음"],"깐깐한":["꼼꼼함","까탈을 부림","트집을 잡음","투정이 심함"],"남의 말을 하기 좋아하는":["수다스러움"],"탐욕스러운":["욕심이 많음","집요함","강탈함"],"퉁명스러운":["괴팍함","짜증을 잘 냄","성질을 부림","심술궂음","시무룩함","불평불만이 많음","성질이 사나움","성미가 고약함","부루퉁함","무례함","쌀쌀맞음"],"잘 속는":["순진함"],"오만한":["건방짐","업신여김","깔봄","고압적","멸시함","교만한","남을 무시하는"],"적대적인":["적의를 품음","호전적","전투적","위협적"],"재미없는":["지루함","둔함","평범한"],"위선적인":["허위적","가식적","가짜","이중적"],"무식한":["잘못 알고 있음","미개함","교양이 없음"],"성마름":["안달함","가만히 있지 못함"],"충동적인":["성급함","극성스러움","느닷없음","재촉함"],"부주의한":["산만함","태만함","무감각함","조심성이 없음"],"우유부단한":["가변적","주저함","머뭇거림","불확실함","미온적","결단력이 없는","우물쭈물 하는"],"융통성이 없는":["완고함","편협함","비타협적","고지식한","아량이 없는"],"병적으로 내성적인":["부자연스러움","절제함","억눌림"],"불안정한":["소심함","자신감이 없음","확신하지 못함"],"비이성적인":["비논리적","터무니없음"],"무책임한":["불성실함","미덥지 않음","실없음"],"질투심이 강한":["시기함","탐냄","부러워함"],"비판적인":["비판을 잘함","흠을 잡음","가혹함"],"뭐든 아는 체하는":["허풍쟁이","떠버리"],"게으른":["빈둥거림","활동하지 않음","나태함","나른함","둔감함","무기력함","농땡이를 부림","느릿느릿함","느린"],"마초적인":[],"조종하는":["속임수를 씀","은밀히 조작하고 꾸밈"],"희생양인 척하는":[],"물질만능주의인":[],"감정과잉인":["연극을 하는 듯함","선정적"],"짓궂은":["사악함","장난스러움","골탕을 먹임"],"병적인":["암울함","우울함","의기소침한"],"잔소리가 심한":["성질이 더러움"],"애정결핍인":["집착함","의존적"],"신경과민인":["우려함","초조함","전전긍긍함","불안함","안달복달하는"],"오지랖이 넓은":["간섭이 심함","개입함","염탐함","기웃거림","말 참견하는"],"집착이 강한":["노이로제에 걸림"],"과민한":["민감함","상처를 잘 받음","까다로움"],"피해망상이 심한":[],"완벽주의인":[],"비관적인":["부정적"],"소유욕이 강한":[],"편파적인":["편향됨","편견이 아주 심함","인종차별주의적"],"허세를 부리는":["호사스러움","거창하기만 함","과시함","잘난 체함","겉멋을 부림"],"문란한":["음탕함","성관계가 분방함","난잡함"],"강압적인":["공격적","이래라저래라 함","요구가 많음","강제적","위압적"],"반항적인":["도전적","불복종","불응함","항거함"],"무모한":["부주의함","경솔함","무분별함"],"원망하는":["억울해함","앙심을 품음","심술궂음","화를 잘 냄","용서하지 않는"],"말썽을 피우는":["부산스러움","난폭함","시끌벅적함","거칠고 다루기 어려움"],"산만한":["멍청함","당황함","들떠있는","멍한","몰두하지 못하는"],"자기파괴적인":["파괴적","파멸적"],"방종하는":["무절제함","버릇이 없음","거리낌 없음"],"이기적인":["자아도취","자기중심적","자기본위"],"추잡함":["퇴폐적","음흉함"],"응석을 부리는":["건방짐","특권의식이 있음"],"인색한":["쩨쩨함","구두쇠","절약함","수전노"],"고집불통인":["벽창호","고집쟁이","아집쟁이","완강함","거만함","괴팍함","독불장군"],"비굴한":["아부함","굽실거림","맹종함"],"미신을 믿는":[],"의심이 많은":["믿음이 없음","회의적","미심쩍어함","불신함","경계함"],"눈치 없는":["난처하게 함","분별없음","둔감함","생각이 없음","수완이 없음","너무 솔직한","재치없는"],"변덕스러운":["급변함","일정치 않음","감정 기복이 심함","기분이 널뜀","예측 불가능한","쉽게 변하는"],"소심한":["주눅이 듦","내성적","겁이 많음","확신이 없음","숫기 없는","내향(소극)적인"],"지나치게 말수가 적은":["터놓지 않음","신중함","내성적","묵묵부답"],"비협조적인":["도움이 안 됨","양보가 적은","마지못해 하는","내키지 않아 하는"],"상스러운":["천박함","조야함","매너가 나쁨","버릇없음","저속함"],"비윤리적인":["타락함","부도덕함"],"고마워할 줄 모르는":["달가워하지 않음"],"우둔한":["멍청함","바보 같음","얼빠짐","어리석음","몽매함","흐리멍덩함","영리하지 못함","무분별함"],"허영심이 강한":["자만함","자기중심적","자아도취","자신의 공으로 돌리는"],"지나치게 말이 많은":["수다스러움","장광설을 늘어놓음","떠들썩함","장황한"],"앙갚음을 하는":["증오심이 강함","악의적","보복을 함","인정사정없음","복수심에 불탐"],"폭력적인":["피에 굶주림","잔인함","야만적"],"다혈질인":["과격함","불안정함","쉽게 화내는","화를 잘 내는"],"의지박약인":["줏대가 없음","심약함","목표가 없는","타협하는"],"불평이 많은":["불만스러워함","불만족함","조바심을 냄","짜증을 잘 냄"],"움츠러드는":["냉담함","거리를 둠","서먹서먹함","비사교적","인기 없는","소외된"],"일중독인":[],"사서 걱정하는":["걱정이 많은"],"지나치게 관대한":[]}};
@@ -141,7 +157,7 @@ const $=s=>document.querySelector(s),K=['base','pos','neg'],L={base:'성격 키�
 const db={get(k,d){try{return JSON.parse(localStorage.getItem('traits_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('traits_'+k,JSON.stringify(v))}catch(e){}}};
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DEF={mode:'word',n:{base:1,pos:1,neg:1},opp:true};
-let cfg=db.get('cfg',JSON.parse(JSON.stringify(DEF))),off=db.get('off',{}),mine=db.get('mine',{}),box=db.get('box',[]),cur=db.get('cur',null)||{base:[],pos:[],neg:[]},pool='pos',open=null;
+let cfg=db.get('cfg',JSON.parse(JSON.stringify(DEF))),off=db.get('off',{}),mine=db.get('mine',{}),box=db.get('box',[]),cur=db.get('cur',null)||{base:[],pos:[],neg:[]},pool='base',open=null,edit=false,pick=db.get('pick',{base:[],pos:[],neg:[]});
 // 뽑힌 칸: t=성격 유형, w=화면에 쓰는 말(유사어로 바꾸면 t와 달라짐), l=고정
 // 성격 키워드 방식: word=기질 단어, temp=네 기질. 추가·제외한 단어도 방식별로 따로 둔다
 const src=k=>k==='base'&&cfg.mode==='temp'?'temp':k;
@@ -167,17 +183,39 @@ const text=r=>K.filter(k=>r[k].length).map(k=>L[k]+': '+r[k].join(', ')).join('\
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1300)}
 async function copy(r){try{await navigator.clipboard.writeText(text(r));toast('복사했습니다')}catch(e){toast('복사하지 못했습니다')}}
 function drawBox(){$('#box').innerHTML=box.length?box.map((r,i)=>`<div class="card">${K.filter(k=>r[k].length).map(k=>`<p><small>${S4[k]}</small><span>${esc(r[k].join(', '))}</span></p>`).join('')}${r.memo?`<div class="m">${esc(r.memo)}</div>`:''}<div class="act"><button class="btn" data-c="${i}">복사</button><button class="btn" data-x="${i}">삭제</button></div></div>`).join(''):'<p class="hint">저장한 성격이 없습니다.</p>'}
-function drawPool(){$('#pools').innerHTML=K.map(k=>`<button class="chip ${k===pool?'on':''}" data-p="${k}">${L[k]}</button>`).join('');
-  const a=all(pool);$('#info').textContent=`${words(pool).length} / ${a.length}개 사용 중. 누르면 빼거나 다시 넣습니다.`;
-  $('#list').innerHTML=a.map(w=>`<button class="chip ${(off[src(pool)]||[]).includes(w)?'x':''}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}
+const picks=()=>K.flatMap(k=>pick[k].map((x,i)=>({...x,k,i})));
+function drawPool(){
+  $('#pools').innerHTML=K.map(k=>`<button class="chip ${k===pool?'on':''}" data-p="${k}">${L[k]}</button>`).join('');
+  $('#edit').classList.toggle('on',edit);$('#edit').setAttribute('aria-pressed',edit);$('#edBox').hidden=!edit;
+  const q=$('#q').value.trim(),D=DATA[src(pool)],o=off[src(pool)]||[];
+  const a=all(pool).filter(w=>!q||w.includes(q)||(D[w]||[]).some(s=>s.includes(q))||(DESC[w]||'').includes(q));
+  $('#info').textContent=`${a.length}개`+(o.length?` · 랜덤에서 뺀 단어 ${o.length}개`:'');
+  $('#list').className=edit?'chips':'';
+  $('#list').innerHTML=!a.length?'<p class="hint">찾는 단어가 없습니다.</p>':edit?a.map(w=>`<button class="chip ${o.includes(w)?'x':''}" data-w="${esc(w)}">${esc(w)}</button>`).join('')
+    :a.map(w=>{const on=x=>pick[pool].some(p=>p.t===w&&p.w===x),n=DESC[w]||(o.includes(w)?'랜덤 제외':'');
+      const b=(x,c,m)=>`<button class="${c} ${on(x)?'on':''}" data-t="${esc(w)}" data-v="${esc(x)}" aria-pressed="${on(x)}"><span>${esc(x)}</span>${m||''}</button>`;
+      return `<div class="li">${b(w,'ty',n?`<small>${esc(n)}</small>`:'')}${(D[w]||[]).map(x=>b(x,'sm2')).join('')}</div>`}).join('');
+  drawTray()}
+function drawTray(){const p=picks(),v=$('#t3').classList.contains('on')&&!edit&&p.length>0;$('#tray').classList.toggle('show',v);document.body.classList.toggle('tray',v);
+  $('#picked').innerHTML=p.map(x=>`<button class="chip" data-r="${x.k},${x.i}" aria-label="${esc(x.w)} 빼기"><small style="margin:0 6px 0 0">${S4[x.k]}</small>${esc(x.w)} ×</button>`).join('');db.set('pick',pick)}
+function tab(id){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===id));document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===id));drawBox();drawPool();document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');scrollTo(0,0)}
+$('#q').addEventListener('input',drawPool);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){document.querySelectorAll('nav button,section').forEach(x=>x.classList.toggle('on',x===b||x.id===d.tab));drawBox();drawPool();scrollTo(0,0)}
+  if(d.tab)tab(d.tab);
   else if(d.k){const[k,i]=d.k.split(',');cur[k][i].l=!cur[k][i].l;db.set('cur',cur);draw()}
   else if(d.o){open=open===d.o?null:d.o;draw()}
   else if(d.s){const[k,i]=open.split(',');cur[k][i].w=d.s;cur[k][i].l=true;open=null;db.set('cur',cur);draw()}
-  else if(d.m){if(d.m!==cfg.mode){cfg.mode=d.m;open=null;cur.base=[];cur.pos=cur.pos.filter(x=>x&&(x.l||all('pos').includes(x.t)));fill()}}
+  else if(d.m){if(d.m!==cfg.mode){cfg.mode=d.m;open=null;pick.base=[];pick.pos=pick.pos.filter(x=>all('pos').includes(x.t));cur.base=[];cur.pos=cur.pos.filter(x=>x&&(x.l||all('pos').includes(x.t)));fill()}}
   else if(d.d){const[k,n]=d.d.split(',');cfg.n[k]+=+n;fill()}
-  else if(d.p){pool=d.p;drawPool()}
+  else if(d.p){pool=d.p;drawPool();scrollTo(0,0)}
+  else if(d.t){const a=pick[pool],i=a.findIndex(x=>x.t===d.t),same=i>=0&&a[i].w===d.v;
+    if(same)a.splice(i,1);else if(i>=0)a[i].w=d.v;else if(a.length>=3)return toast('한 칸에 3개까지 고를 수 있습니다');else a.push({t:d.t,w:d.v});drawPool()}
+  else if(d.r){const[k,i]=d.r.split(',');pick[k].splice(i,1);drawPool()}
+  else if(b.id==='edit'){edit=!edit;drawPool()}
+  else if(b.id==='pClr'){pick={base:[],pos:[],neg:[]};drawPool()}
+  else if(b.id==='pSave'){box.unshift({...Object.fromEntries(K.map(k=>[k,pick[k].map(x=>x.w)])),memo:''});db.set('box',box);draw();toast('보관함에 저장했습니다')}
+  else if(b.id==='pSend'){K.forEach(k=>{if(pick[k].length){cur[k]=pick[k].map(x=>({t:x.t,w:x.w,l:true}));cfg.n[k]=Math.max(cfg.n[k],pick[k].length)}});
+    const u=K.flatMap(k=>pick[k]).map(x=>x.t);K.forEach(k=>{if(!pick[k].length)cur[k]=cur[k].filter(x=>x&&!u.includes(x.t))});open=null;fill();tab('t1')}
   else if(d.w){const o=off[src(pool)]=off[src(pool)]||[],i=o.indexOf(d.w);i<0?o.push(d.w):o.splice(i,1);db.set('off',off);drawPool()}
   else if(d.c)copy(box[d.c]);
   else if(d.x){box.splice(d.x,1);db.set('box',box);drawBox();draw()}
